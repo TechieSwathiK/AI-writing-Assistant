@@ -1,85 +1,214 @@
 
-import requests
+import re
 
-# Ollama configuration
-URL = "http://localhost:11434/api/generate"
-MODEL = "llama3.2"
+# ---------------------------------
+# AI WRITING ASSISTANT
+# ---------------------------------
+
+def generate_essay(topic):
+
+    essay = f"""
+    TITLE: {topic}
+
+    INTRODUCTION:
+
+    {topic} is an important topic in today's world.
+    It has a significant impact on society and human life.
+    Understanding this subject helps us gain knowledge
+    and develop awareness.
+
+    MAIN BODY:
+
+    There are several aspects of {topic} that need
+    to be understood. It provides various opportunities
+    for development and improvement.
+
+    It is also important to understand the challenges
+    associated with {topic}. Proper planning, awareness
+    and effective implementation can help overcome
+    these challenges.
+
+    CONCLUSION:
+
+    In conclusion, {topic} plays an important role
+    in modern society. A better understanding of
+    this subject can contribute to positive development.
+    """
+
+    return essay
 
 
-def writing_assistant(prompt):
+# ---------------------------------
+# GRAMMAR CORRECTION
+# ---------------------------------
 
-    data = {
-        "model": MODEL,
-        "prompt": prompt,
-        "stream": False
+def grammar_correction(text):
+
+    corrections = {
+        r"\bi am\b": "I am",
+        r"\bi\b": "I",
+        r"\bhe don't\b": "he doesn't",
+        r"\bshe don't\b": "she doesn't",
+        r"\bthey is\b": "they are",
+        r"\bhe are\b": "he is",
+        r"\bshe are\b": "she is",
+        r"\bwe was\b": "we were",
+        r"\bdoesn't knows\b": "doesn't know"
     }
 
-    try:
-        response = requests.post(URL, json=data, timeout=300)
-        response.raise_for_status()
+    for wrong, correct in corrections.items():
+        text = re.sub(
+            wrong,
+            correct,
+            text,
+            flags=re.IGNORECASE
+        )
 
-        result = response.json()
+    text = re.sub(r"\s+", " ", text).strip()
 
-        return result["response"]
+    if text:
+        text = text[0].upper() + text[1:]
 
-    except requests.exceptions.ConnectionError:
-        return "Error: Please start Ollama."
+    if text and text[-1] not in ".!?":
+        text += "."
 
-    except requests.exceptions.RequestException as error:
-        return f"Error: {error}"
+    return text
 
 
-# Main program
-print("\n===== AI WRITING ASSISTANT =====")
+# ---------------------------------
+# SENTENCE REWRITING
+# ---------------------------------
 
-print("\n1. Generate Essay")
-print("2. Improve Writing")
-print("3. Grammar Correction")
-print("4. Summarize Content")
-print("5. Rewrite Content")
+def rewrite_sentence(text):
 
-choice = input("\nEnter your choice: ")
+    replacements = {
+        "very good": "excellent",
+        "very bad": "poor",
+        "a lot of": "numerous",
+        "get better": "improve",
+        "find out": "discover",
+        "help": "assist"
+    }
 
-if choice == "1":
+    for old, new in replacements.items():
+        text = re.sub(
+            r"\b" + re.escape(old) + r"\b",
+            new,
+            text,
+            flags=re.IGNORECASE
+        )
 
-    topic = input("\nEnter essay topic: ")
+    return text
 
-    prompt = f"Write a detailed essay on {topic}."
 
-elif choice == "2":
+# ---------------------------------
+# TEXT SUMMARIZATION
+# ---------------------------------
 
-    text = input("\nEnter your content: ")
+def summarize_text(text):
 
-    prompt = f"Improve the following writing:\n{text}"
+    sentences = re.split(r'(?<=[.!?])\s+', text.strip())
 
-elif choice == "3":
+    if len(sentences) <= 2:
+        return text
 
-    text = input("\nEnter your content: ")
+    # Select first and last sentences
+    summary = sentences[0] + " " + sentences[-1]
 
-    prompt = f"Correct grammar and spelling:\n{text}"
+    return summary
 
-elif choice == "4":
 
-    text = input("\nEnter your content: ")
+# ---------------------------------
+# PARAGRAPH EXPANSION
+# ---------------------------------
 
-    prompt = f"Summarize the following text:\n{text}"
+def expand_paragraph(text):
 
-elif choice == "5":
+    expansion = f"""
 
-    text = input("\nEnter your content: ")
+    Further Explanation:
 
-    prompt = f"Rewrite the following content professionally:\n{text}"
+    {text}
 
-else:
+    This subject can be examined from different
+    perspectives. Understanding its advantages,
+    limitations and practical applications helps
+    develop a broader understanding of the topic.
 
-    print("Invalid choice!")
-    raise SystemExit
+    Therefore, proper awareness and effective
+    implementation are essential.
+    """
 
-# Generate output
-print("\nGenerating response...\n")
+    return expansion
 
-output = writing_assistant(prompt)
 
-print("===== AI GENERATED OUTPUT =====")
-print(output)
+# ---------------------------------
+# MAIN PROGRAM
+# ---------------------------------
 
+def main():
+
+    while True:
+
+        print("\n================================")
+        print("       AI WRITING ASSISTANT")
+        print("================================")
+
+        print("1. Generate Essay")
+        print("2. Grammar Correction")
+        print("3. Rewrite Sentence")
+        print("4. Summarize Text")
+        print("5. Expand Paragraph")
+        print("6. Exit")
+
+        choice = input("\nEnter your choice: ")
+
+        if choice == "1":
+
+            topic = input("\nEnter essay topic: ")
+
+            if topic.strip():
+                print("\nGENERATED ESSAY")
+                print(generate_essay(topic))
+            else:
+                print("Please enter a topic.")
+
+        elif choice in ["2", "3", "4", "5"]:
+
+            text = input("\nEnter your text: ")
+
+            if not text.strip():
+                print("Please enter some text.")
+                continue
+
+            if choice == "2":
+                result = grammar_correction(text)
+
+            elif choice == "3":
+                result = rewrite_sentence(text)
+
+            elif choice == "4":
+                result = summarize_text(text)
+
+            else:
+                result = expand_paragraph(text)
+
+            print("\nPROCESSED OUTPUT")
+            print(result)
+
+        elif choice == "6":
+
+            print("\nThank you for using AI Writing Assistant!")
+            break
+
+        else:
+
+            print("\nInvalid choice. Try again.")
+
+
+# ---------------------------------
+# EXECUTE PROGRAM
+# ---------------------------------
+
+if __name__ == "__main__":
+    main()
